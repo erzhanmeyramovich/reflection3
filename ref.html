@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Рефлексия: Понимание темы</title>
+  <style>
+    :root{
+      --bg1:#f7fbff;
+      --bg2:#eef6ff;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+
+      --green:#22c55e;
+      --green2:#16a34a;
+      --yellow:#facc15;
+      --yellow2:#eab308;
+
+      --shadow: 0 14px 40px rgba(15, 23, 42, 0.10);
+      --ring: 0 0 0 6px rgba(34,197,94,0.18);
+      --ringY: 0 0 0 6px rgba(250,204,21,0.22);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(900px 500px at 20% 10%, var(--bg2), transparent 60%),
+                  radial-gradient(900px 500px at 80% 0%, #eaf2ff, transparent 55%),
+                  linear-gradient(180deg, var(--bg1), #ffffff);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .wrap{
+      width:min(1100px, 100%);
+      background:rgba(255,255,255,0.70);
+      border:1px solid rgba(148,163,184,0.35);
+      border-radius:26px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      padding:22px;
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+
+    .title h1{
+      margin:0;
+      font-size: clamp(20px, 3vw, 34px);
+      letter-spacing:-0.02em;
+    }
+    .title p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size: clamp(14px, 1.4vw, 16px);
+      max-width: 70ch;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      border-radius:14px;
+      padding:12px 14px;
+      font-weight:700;
+      cursor:pointer;
+      font-size:15px;
+      color:white;
+    }
+    .secondary{ background:#334155; }
+    .danger{ background:#ef4444; }
+
+    .board{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:16px;
+      margin-top:10px;
+    }
+
+    .col{
+      background: var(--card);
+      border-radius:22px;
+      border:1px solid rgba(148,163,184,0.35);
+      padding:14px;
+      min-height: 420px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .circleRow{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .circleBtn{
+      border-radius:999px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      user-select:none;
+      cursor:pointer;
+      font-weight:900;
+      text-align:center;
+      padding:20px;
+      width:170px;
+      height:170px;
+      font-size:20px;
+    }
+    .big{ width:170px; height:170px; }
+    .small{ width:140px; height:140px; }
+
+    .AA{ background:#4ade80; }
+    .Aa{ background:#86efac; }
+    .aa{ background:#fde047; }
+
+    .counter{
+      font-size:32px;
+      font-weight:900;
+      padding:10px 20px;
+      background:rgba(0,0,0,0.05);
+      border-radius:14px;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      border-top:1px dashed rgba(0,0,0,0.3);
+      padding-top:6px;
+      min-height:150px;
+    }
+
+    .chip{
+      padding:6px 10px;
+      background:white;
+      border-radius:999px;
+      border:1px solid #ccc;
+      font-weight:700;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1>Рефлексия: Как я понял тему?</h1>
+      <p>Выберите свой уровень понимания и введите номер или имя.</p>
+    </div>
+    <div class="controls">
+      <button class="secondary" id="undo">Отменить</button>
+      <button class="danger" id="reset">Сбросить</button>
+    </div>
+  </header>
+
+  <div class="board">
+
+    <div class="col">
+      <div class="circleRow">
+        <div class="circleBtn big AA" data-pick="AA">Понимаю полностью</div>
+        <div class="counter" id="countAA">0</div>
+      </div>
+      <div class="chips" id="chipsAA"></div>
+    </div>
+
+    <div class="col">
+      <div class="circleRow">
+        <div class="circleBtn small Aa" data-pick="Aa">Понял, нужна<br>практика</div>
+        <div class="counter" id="countAa">0</div>
+      </div>
+      <div class="chips" id="chipsAa"></div>
+    </div>
+
+    <div class="col">
+      <div class="circleRow">
+        <div class="circleBtn big aa" data-pick="aa">Нужна помощь</div>
+        <div class="counter" id="countaa">0</div>
+      </div>
+      <div class="chips" id="chipsaa"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const picks = new Map();
+const history = [];
+
+function render(){
+  ["AA","Aa","aa"].forEach(level=>{
+    document.getElementById("chips"+level).innerHTML="";
+  });
+
+  let counts = {AA:0, Aa:0, aa:0};
+
+  for(const [student,level] of picks){
+    counts[level]++;
+    const chip=document.createElement("div");
+    chip.className="chip";
+    chip.textContent=student;
+    chip.onclick=()=>removeStudent(student);
+    document.getElementById("chips"+level).appendChild(chip);
+  }
+
+  document.getElementById("countAA").textContent=counts.AA;
+  document.getElementById("countAa").textContent=counts.Aa;
+  document.getElementById("countaa").textContent=counts.aa;
+}
+
+function removeStudent(student){
+  if(!picks.has(student)) return;
+  const prev=picks.get(student);
+  picks.delete(student);
+  history.push({student, prevLevel:prev, newLevel:null});
+  render();
+}
+
+function pick(level){
+  const student=prompt("Введите номер или имя ученика:");
+  if(!student) return;
+  const prev=picks.get(student)||null;
+  picks.set(student, level);
+  history.push({student, prevLevel:prev, newLevel:level});
+  render();
+}
+
+document.querySelectorAll("[data-pick]").forEach(btn=>{
+  btn.onclick=()=>pick(btn.dataset.pick);
+});
+
+document.getElementById("undo").onclick=()=>{
+  const last=history.pop();
+  if(!last) return;
+  if(last.prevLevel===null){
+    picks.delete(last.student);
+  } else {
+    picks.set(last.student,last.prevLevel);
+  }
+  render();
+};
+
+document.getElementById("reset").onclick=()=>{
+  if(confirm("Сбросить всё?")){
+    picks.clear(); history.length=0; render();
+  }
+};
+
+render();
+</script>
+
+</body>
+</html>
